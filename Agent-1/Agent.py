@@ -1,5 +1,5 @@
 from typing import TypedDict
-from langgraph.graph import StateGraph
+from langgraph.graph import StateGraph, START, END
 
 class AgentState(TypedDict):
 
@@ -9,16 +9,14 @@ def greeting_node(state: AgentState) -> AgentState:
 
     """ Simple node that adds a greeting message to the state"""
 
-    state['message'] = "Hey " + state["message"] + ", how is your day going ?"
+    return {"message": f"Hey {state['message']}, how is your day going?"}
 
-    return state
-
-graph = StateGraph(AgentState) 
+graph = StateGraph(AgentState)
 
 graph.add_node("greeter", greeting_node)
 
-graph.set_entry_point("greeter")
-graph.set_finish_point("greeter")
+graph.add_edge(START, "greeter")
+graph.add_edge("greeter", END)
 
 app = graph.compile()
 
